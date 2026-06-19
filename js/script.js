@@ -1,64 +1,132 @@
-const API = "http://localhost:8080/usuarios";
+const URL = "http://localhost:8080";
 
-async function salvarUsuario() {
-
-    const usuario = {
-        nome: document.getElementById("nome").value,
-        email: document.getElementById("email").value
-    };
-
-    await fetch(API, {
+// ================= TAREFAS =================
+function criarTarefa() {
+    fetch("http://localhost:8080/tarefas?usuarioId=" +
+        document.getElementById("usuarioId").value +
+        "&categoriaId=" +
+        document.getElementById("categoriaId").value, {
         method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(usuario)
-    });
-
-    document.getElementById("nome").value = "";
-    document.getElementById("email").value = "";
-
-    listarUsuarios();
-}
-
-async function listarUsuarios() {
-
-    const resposta = await fetch(API);
-    const usuarios = await resposta.json();
-
-    const lista = document.getElementById("listaUsuarios");
-
-    lista.innerHTML = "";
-
-    usuarios.forEach(usuario => {
-
-        lista.innerHTML += `
-            <li>
-                <span>
-                    <strong>${usuario.nome}</strong><br>
-                    ${usuario.email}
-                </span>
-
-                <button class="btnExcluir"
-                    onclick="excluirUsuario(${usuario.id})">
-                    Excluir
-                </button>
-            </li>
-        `;
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            titulo: document.getElementById("tituloTarefa").value,
+            status: document.getElementById("statusTarefa").value
+        })
+    }).then(() => {
+        carregarTarefas();
     });
 }
 
-async function excluirUsuario(id) {
+function carregarTarefas() {
+    fetch(`${URL}/tarefas`)
+        .then(res => res.json())
+        .then(data => {
+            const body = document.getElementById("tarefasBody");
+            body.innerHTML = "";
 
-    if(!confirm("Deseja excluir este usuário?")){
-        return;
-    }
-
-    await fetch(`${API}/${id}`, {
-        method: "DELETE"
-    });
-
-    listarUsuarios();
+            data.forEach(t => {
+                body.innerHTML += `
+                    <tr>
+                        <td>${t.id}</td>
+                        <td>${t.titulo}</td>
+                        <td>${t.status}</td>
+                        <td>
+                            <button onclick="deletarTarefa(${t.id})">Excluir</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        });
 }
 
-listarUsuarios();
+function deletarTarefa(id) {
+    fetch(`${URL}/tarefas/${id}`, { method: "DELETE" })
+        .then(() => carregarTarefas());
+}
+
+// ================= USUÁRIOS =================
+function criarUsuario() {
+    fetch("http://localhost:8080/usuarios", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            nome: document.getElementById("nomeUsuario").value,
+            email: document.getElementById("emailUsuario").value
+        })
+    }).then(() => {
+        carregarUsuarios();
+    });
+}
+
+function carregarUsuarios() {
+    fetch(`${URL}/usuarios`)
+        .then(res => res.json())
+        .then(data => {
+            const body = document.getElementById("usuariosBody");
+            body.innerHTML = "";
+
+            data.forEach(u => {
+                body.innerHTML += `
+                    <tr>
+                        <td>${u.id}</td>
+                        <td>${u.nome}</td>
+                        <td>${u.email}</td>
+                        <td>
+                            <button onclick="deletarUsuario(${u.id})">Excluir</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        });
+}
+
+function deletarUsuario(id) {
+    fetch(`${URL}/usuarios/${id}`, { method: "DELETE" })
+        .then(() => carregarUsuarios());
+}
+
+// ================= CATEGORIAS =================
+function criarCategoria() {
+    fetch("http://localhost:8080/categorias", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            nome: document.getElementById("nomeCategoria").value,
+            descricao: document.getElementById("descricaoCategoria").value
+        })
+    }).then(() => {
+        carregarCategorias();
+    });
+}
+
+function carregarCategorias() {
+    fetch(`${URL}/categorias`)
+        .then(res => res.json())
+        .then(data => {
+            const body = document.getElementById("categoriasBody");
+            body.innerHTML = "";
+
+            data.forEach(c => {
+                body.innerHTML += `
+                    <tr>
+                        <td>${c.id}</td>
+                        <td>${c.nome}</td>
+                        <td>${c.descricao || ""}</td>
+                        <td>
+                            <button onclick="deletarCategoria(${c.id})">Excluir</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        });
+}
+
+function deletarCategoria(id) {
+    fetch(`${URL}/categorias/${id}`, { method: "DELETE" })
+        .then(() => carregarCategorias());
+}
+
+// ================= INICIAL =================
+carregarTarefas();
+carregarUsuarios();
+carregarCategorias();
